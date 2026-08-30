@@ -32,19 +32,43 @@ jobs:
         run: |
           VERSION=$(node -p "require('./manifest.json').version")
           TAG="${{ github.ref_name }}"
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag ${TAG} is not a valid semver tag (expected vMAJOR.MINOR.PATCH)" >&2
+            exit 1
+          fi
           if [ "v${VERSION}" != "${TAG}" ]; then
             echo "Tag ${TAG} does not match manifest version v${VERSION}" >&2
             exit 1
           fi
 
-      - name: Package extension
+      - name: Package extension (store zip)
         run: |
           mkdir -p dist
           zip -r "dist/lichess-zerotilt.zip" \
             manifest.json background.js content.js blocked.html blocked.js style.css lib
 
+      - name: Package source snapshot
+        run: |
+          git archive --format=zip --prefix=lichess-zerotilt/ \
+            -o "dist/lichess-zerotilt-src.zip" HEAD
+
+      - name: Extract changelog entry
+        id: changelog
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          BODY=$(awk -v ver="## [$VERSION" '
+            index($0, ver) == 1 { found = 1; print; next }
+            found && $0 ~ /^## / { exit }
+            found { print }
+          ' CHANGELOG.md)
+          echo "body<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$BODY" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/lichess-zerotilt.zip
-          generate_release_notes: true
+          files: |
+            dist/lichess-zerotilt.zip
+            dist/lichess-zerotilt-src.zip
+          body: ${{ steps.changelog.outputs.body }}

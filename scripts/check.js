@@ -13,6 +13,7 @@ const jsFiles = [
   'lib/state.js',
   'lib/game.js',
   'scripts/check.js',
+  'scripts/bump.js',
 ];
 
 function syntaxCheck(file) {
@@ -53,6 +54,30 @@ function validateManifest() {
   }
 }
 
+function validateVersions() {
+  const manifestPath = path.join(root, 'manifest.json');
+  const pkgPath = path.join(root, 'package.json');
+  const changelogPath = path.join(root, 'CHANGELOG.md');
+  if (!fs.existsSync(pkgPath) || !fs.existsSync(changelogPath)) {
+    console.error('package.json or CHANGELOG.md missing');
+    return false;
+  }
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  if (pkg.version !== manifest.version) {
+    console.error(
+      `version mismatch: manifest.json=${manifest.version} package.json=${pkg.version}`
+    );
+    return false;
+  }
+  const cl = fs.readFileSync(changelogPath, 'utf8');
+  if (!cl.includes(`## [${manifest.version}]`)) {
+    console.error(`CHANGELOG.md has no entry for v${manifest.version}`);
+    return false;
+  }
+  return true;
+}
+
 let ok = true;
 jsFiles.forEach((f) => {
   ok = syntaxCheck(f) && ok;
@@ -63,6 +88,7 @@ jsFiles.forEach((f) => {
 });
 
 ok = validateManifest() && ok;
+ok = validateVersions() && ok;
 
 if (!ok) {
   console.error('\ncheck failed');

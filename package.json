@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
-    "check": "node scripts/check.js"
+    "check": "node scripts/check.js",
+    "bump": "node scripts/bump.js"
   }
 }

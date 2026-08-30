@@ -60,7 +60,9 @@ content.js         # 内容脚本：身份识别、棋局轮询检测、即时�
 blocked.html/js    # 封锁页：今日统计 + 零点倒计时
 lib/state.js       # 纯逻辑：每日状态机（连败/清零/跨天重置/对局去重）
 lib/game.js        # 纯逻辑：解析 lichess 内嵌对局 JSON
-scripts/check.js   # CI 用的静态检查
+scripts/check.js   # 静态检查（语法/manifest/版本一致性）
+scripts/bump.js    # 一键升版：同步版本号 + CHANGELOG 条目
+CHANGELOG.md       # 变更记录（Release 正文来源）
 test/              # node:test 单元测试
 .github/workflows/ # CI + Release
 ```
@@ -68,13 +70,30 @@ test/              # node:test 单元测试
 ## CI / CD
 
 - **CI**（`.github/workflows/ci.yml`）：push / PR 触发，Node 22 与 24 双版本跑 `npm test` + `npm run check`。
-- **CD**（`.github/workflows/release.yml`）：推送 `v*` 标签时，校验 tag 与 `manifest.json` 版本一致，打包 `dist/lichess-zerotilt.zip` 并附到 GitHub Release。
+- **CD**（`.github/workflows/release.yml`）：推送 `v*` 标签时，校验 tag 格式与版本一致性（`manifest.json` / `package.json` / `CHANGELOG.md` 三处），跑测试与静态检查，打包 `dist/lichess-zerotilt.zip`（商店版）与 `dist/lichess-zerotilt-src.zip`（源码快照），并用 `CHANGELOG.md` 对应条目生成 Release 正文。
 
 发布新版本：
 
-```bash
-git tag v0.1.0 && git push origin v0.1.0
-```
+1. 升版（自动同步 `manifest.json` 与 `package.json`，并在 `CHANGELOG.md` 顶部写入新条目）：
+
+   ```bash
+   npm run bump          # 默认 +patch：0.1.0 → 0.1.1
+   npm run bump -- minor # 或 +minor
+   npm run bump -- 0.2.0 # 或指定完整版本
+   npm run bump -- --note "一行完成这次变更" # 顺便写好备注
+   ```
+
+2. 编辑 `CHANGELOG.md`，把新条目里的 `TODO` 换成真实变更说明。
+3. 提交并打标签推送：
+
+   ```bash
+   git add -A
+   git commit -m "release: v0.1.1"
+   git tag v0.1.1
+   git push origin main --tags
+   ```
+
+> 版本三处（`manifest.json` / `package.json` / `CHANGELOG.md`）不一致、或 tag 与版本不符时，CI 会直接拒绝构建。
 
 ## 局限与说明
 
