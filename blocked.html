@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="./style.css" />
+    <title>lichess-ZeroTilt · Lichess 已锁定</title>
+  </head>
+  <body class="blocked-page">
+    <main class="card">
+      <h1>Lichess 已锁定</h1>
+      <p class="subtitle">今天已经连输两场，为保护状态，今日不再开放。</p>
+
+      <section class="stats">
+        <div class="stat"><span class="num" id="streak">-</span><span class="label">连败</span></div>
+        <div class="stat"><span class="num" id="losses">-</span><span class="label">今日败</span></div>
+        <div class="stat"><span class="num" id="draws">-</span><span class="label">今日和</span></div>
+        <div class="stat"><span class="num" id="wins">-</span><span class="label">今日胜</span></div>
+      </section>
+
+      <p class="unlock-hint">零点点自动解锁</p>
+      <p class="countdown" id="countdown">--:--:--</p>
+    </main>
+    <script src="./lib/state.js"></script>
+    <script src="./blocked.js"></script>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "lichess-zerotilt",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lichess self-control Chrome extension: blocks lichess.org after two consecutive losses in a day.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "check": "node scripts/check.js"
+  }
+}

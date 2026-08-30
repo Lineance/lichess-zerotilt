@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "lichess-ZeroTilt",
+  "version": "0.1.0",
+  "description": "After two consecutive losses within a day, lichess.org is locked until local midnight. Automatically enforces your daily limit.",
+  "homepage_url": "https://github.com/Lineance/lichess-zerotilt",
+  "permissions": ["storage", "alarms", "declarativeNetRequest"],
+  "host_permissions": ["https://lichess.org/*", "https://*.lichess.org/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://lichess.org/*", "https://*.lichess.org/*"],
+      "js": ["lib/state.js", "lib/game.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html", "blocked.js", "style.css"],
+      "matches": ["https://lichess.org/*", "https://*.lichess.org/*"]
+    }
+  ]
+}
